@@ -57,12 +57,14 @@ footer{text-align:center;padding:1.3rem;color:var(--mute);font-size:.85rem;borde
 @media(max-width:900px){.learn,.split{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:42vh}main{padding:.7rem .7rem 3rem}}
 @media(max-width:700px){#top .btn.ghost .t{display:none}.brand{font-size:.9rem}.brand small{font-size:.62rem}.bar{gap:.35rem}#top .btn.ghost{padding:.35rem .5rem}}
 @media print{#top,main,footer,#modal,#toasts{display:none!important}#print{display:block!important;font-size:11pt}html,body{background:#fff!important}#print *{color:#000!important}#print th{background:#eee!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.prompt{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:.5rem .7rem;user-select:all}details.callout summary{cursor:pointer}
 </style></head><body>
 <header id="top"><div class="bar"><div class="brand">CAF 03 · Data, Systems and Risk<small>TUTOR: MUNEEB AKHTER</small></div>
 <a class="btn ghost" href="https://wa.me/923123736336" target="_blank" rel="noopener" aria-label="WhatsApp the tutor"><i data-lucide="message-circle"></i><span class="t">0312-3736336</span></a>
 <a class="btn ghost" href="mailto:Muneebakhter2411@gmail.com" aria-label="Email the tutor"><i data-lucide="mail"></i><span class="t">Email</span></a>
 <button class="btn ghost" id="me" aria-label="Student profile"><i data-lucide="user"></i><span class="t">Profile</span></button>
-<button class="btn ghost" id="dk" aria-label="Toggle dark mode">◐</button></div><nav><a href="#home" data-v="home"><i data-lucide="map"></i>Syllabus</a><a href="#learn" data-v="learn"><i data-lucide="book-open"></i>Learn</a><a href="#bank" data-v="bank"><i data-lucide="list"></i>Question Bank</a><a href="#practice" data-v="practice"><i data-lucide="pen-line"></i>Practice Studio</a><a href="#cards" data-v="cards"><i data-lucide="layers"></i>Flashcards</a><a href="#mock" data-v="mock"><i data-lucide="timer"></i>Mock Exam</a><a href="#progress" data-v="progress"><i data-lucide="bar-chart-3"></i>Progress</a></nav></header>
+<button class="btn ghost" id="dk" aria-label="Toggle dark mode">◐</button></div><nav><a href="#home" data-v="home"><i data-lucide="map"></i>Syllabus</a><a href="#learn" data-v="learn"><i data-lucide="book-open"></i>Learn</a><a href="#bank" data-v="bank"><i data-lucide="list"></i>Question Bank</a><a href="#papers" data-v="papers"><i data-lucide="archive"></i>Past Papers</a><a href="#practice" data-v="practice"><i data-lucide="pen-line"></i>Practice Studio</a><a href="#cards" data-v="cards"><i data-lucide="layers"></i>Flashcards</a><a href="#mock" data-v="mock"><i data-lucide="timer"></i>Mock Exam</a><a href="#progress" data-v="progress"><i data-lucide="bar-chart-3"></i>Progress</a></nav></header>
 <main id="main"><p>Loading…</p></main>
 <footer>CAF 03 study site · Tutor: Muneeb Akhter · ICAP questions, suggested answers, examiner comments and marking key remain the property of the Institute of Chartered Accountants of Pakistan.</footer>
 <div id="modal"><div id="mbody" role="dialog" aria-modal="true"></div></div><div id="toasts" aria-live="polite"></div><div id="print"></div>
@@ -245,18 +247,19 @@ let route={v:'home',a:''},timers=[],checkNow=null,nextQ=null;
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
 function render(){timers.forEach(clearInterval);timers=[];checkNow=null;nextQ=null;
   const[v,...a]=(location.hash.slice(1)||'home').split('/');route={v,a:a.join('/')};
-  const fn={home:vHome,learn:vLearn,bank:vBank,practice:vPractice,cards:vCards,mock:vMock,progress:vProgress,about:vAbout}[v]||vHome;
+  const fn={home:vHome,learn:vLearn,bank:vBank,mcq:vMcq,papers:vPapers,practice:vPractice,cards:vCards,mock:vMock,progress:vProgress,about:vAbout}[v]||vHome;
   $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.v===v));$('#main').innerHTML='';fn(route.a);icons();window.scrollTo(0,0)}
 
 /* ===== 1. syllabus & roadmap ===== */
 function vHome(){
-  const done=Object.keys(ST.att).filter(i=>QM[i]).length,learned=Object.values(ST.learned).filter(Boolean).length,mc=Q.filter(q=>q.mcq).length;
+  const done=Object.keys(ST.att).filter(i=>QM[i]).length,learned=Object.values(ST.learned).filter(Boolean).length,mc=KQ.filter(q=>q.mcq).length;
   $('#main').innerHTML=`<h1>Syllabus &amp; Roadmap</h1><p class="mute">ICAP CAF 3 · Data, Systems and Risks · Spring 2027 syllabus · Tutor: ${TUTOR.name}</p>
   <div class="callout def"><p class="cl">COMPETENCY</p><p>Ability to effectively understand and use data with the assistance of technology and IT systems, and manage associated risks to enhance organizational efficiency, decision-making, and security.</p></div>
-  <div class="grid g4">${[[mc,'MCQs'],[Q.length-mc,'written questions'],[CH.length,'handout chapters'],['100','marks · 3 h + 15 min'],[done+' / '+Q.length,'attempted'],[learned+' / '+CH.length,'chapters learned']].map(x=>`<div class="card stat" style="margin:0"><b>${x[0]}</b><span class="mute">${x[1]}</span></div>`).join('')}</div>
+  <div class="grid g4">${[[mc,'practice MCQs'],[KQ.length-mc,'written practice questions'],[CH.length,'handout chapters'],['100','marks · 3 h + 15 min'],[done+' / '+Q.length,'attempted'],[learned+' / '+CH.length,'chapters learned']].map(x=>`<div class="card stat" style="margin:0"><b>${x[0]}</b><span class="mute">${x[1]}</span></div>`).join('')}</div>
+  <p><a class="btn gold" href="#papers">${icon('archive')}ICAP Past Papers</a></p>
   <p><a href="#about">About the tutor, course guide and how to use the practice kit →</a></p>
-  <h2>Part weightages</h2><div class="grid g3">${Object.entries(PARTS).map(([k,p])=>{const qs=Q.filter(q=>q.part===k),d=qs.filter(q=>ST.att[q.id]).length;return`<div class="card"><span class="pill g">Part ${k}</span> <b>${p[1]} marks</b><h4>${p[0]}</h4><p class="mute">${p[2]} teaching hours · ${qs.length} questions</p><div class="prog"><i style="width:${pct(d,qs.length)}%"></i></div></div>`}).join('')}</div>
-  ${Object.keys(PARTS).map(k=>`<h2>Part ${k}: ${PARTS[k][0]}</h2><div class="grid g3">${CH.filter(c=>partOf(c.n)===k).map(c=>{const o=SYL[k].filter(o=>o[3].includes(c.n)),n=Q.filter(q=>q.ch===c.n);return`<div class="card"><span class="pill g">Ch ${c.n}</span> <span class="pill">${o.map(x=>x[0]).join(', ')}</span> <span class="pill">${n.length} Qs</span><h4>${esc(c.title)}</h4>
+  <h2>Part weightages</h2><div class="grid g3">${Object.entries(PARTS).map(([k,p])=>{const qs=KQ.filter(q=>q.part===k),d=qs.filter(q=>ST.att[q.id]).length;return`<div class="card"><span class="pill g">Part ${k}</span> <b>${p[1]} marks</b><h4>${p[0]}</h4><p class="mute">${p[2]} teaching hours · ${qs.length} questions</p><div class="prog"><i style="width:${pct(d,qs.length)}%"></i></div></div>`}).join('')}</div>
+  ${Object.keys(PARTS).map(k=>`<h2>Part ${k}: ${PARTS[k][0]}</h2><div class="grid g3">${CH.filter(c=>partOf(c.n)===k).map(c=>{const o=SYL[k].filter(o=>o[3].includes(c.n)),n=KQ.filter(q=>q.ch===c.n);return`<div class="card"><span class="pill g">Ch ${c.n}</span> <span class="pill">${o.map(x=>x[0]).join(', ')}</span> <span class="pill">${n.length} Qs</span><h4>${esc(c.title)}</h4>
   <details><summary class="mute">${o.length} learning outcome(s)</summary><ul>${o.map(x=>`<li><b>${x[0]}</b> ${esc(x[1])} <span class="pill">${x[2]}</span></li>`).join('')}</ul></details>
   <div class="row" style="margin-top:.5rem"><a class="btn pri" href="#learn/${c.n}">${icon('book-open')}Learn</a><a class="btn" href="#bank/${c.n}">${icon('pen-line')}Practice Questions</a></div></div>`}).join('')}</div>`).join('')}
   <h2>Specific examinable knowledge references</h2><div class="card"><ol>${REFS.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><p class="mute">Examined to the extent of the material in the study text.</p></div>`;
@@ -292,21 +295,66 @@ function vLearn(a){
   $('#fs').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jump(e.shiftKey?-1:1)}};$('#fn').onclick=()=>jump(1);$('#fp').onclick=()=>jump(-1);
 }
 
-/* ===== 3. question bank ===== */
-let F={q:'',part:'',ch:'',ses:'',type:'',marks:'',status:''},list=[],shown=40;
+/* ===== 3. question bank (practice questions; ICAP past papers are on their own page) ===== */
+const KQ=Q.filter(q=>q.src!=='icap'),PQ=Q.filter(q=>q.src==='icap');
+let F={q:'',part:'',ch:'',type:'',marks:'',status:''},list=[],mcqSets={};
 const qText=q=>q._t||(q._t=(q.ref+' '+q.title+' '+(q.stem||'')+' '+(q.q||'').replace(/<[^>]+>/g,' ')).toLowerCase());
-function filtered(){const s=F.q.toLowerCase();return Q.filter(q=>(!s||qText(q).includes(s))&&(!F.part||q.part===F.part)&&(!F.ch||q.ch===+F.ch)&&(!F.ses||q.session===F.ses)&&(!F.type||(F.type==='MCQ')===q.mcq)&&(!F.marks||(F.marks==='1'?q.marks===1:F.marks==='2-8'?q.marks>1&&q.marks<=8:q.marks>=9))&&(!F.status||(F.status==='Attempted'?ST.att[q.id]:F.status==='Not attempted'?!ST.att[q.id]:F.status==='Weak'?ST.att[q.id]&&lastPct(q.id)<50:ST.flag[q.id])))}
+function filtered(){const s=F.q.toLowerCase();return KQ.filter(q=>(!s||qText(q).includes(s))&&(!F.part||q.part===F.part)&&(!F.ch||q.ch===+F.ch)&&(!F.type||(F.type==='MCQ')===q.mcq)&&(!F.marks||(F.marks==='1'?q.marks===1:F.marks==='2-8'?q.marks>1&&q.marks<=8:q.marks>=9))&&(!F.status||(F.status==='Attempted'?ST.att[q.id]:F.status==='Not attempted'?!ST.att[q.id]:F.status==='Weak'?ST.att[q.id]&&lastPct(q.id)<50:ST.flag[q.id])))}
+const writtenCard=q=>`<div class="card"><div class="row"><b>${esc(q.ref)}</b>${srcPill(q)}<span class="pill">${q.marks} mark${q.marks>1?'s':''}</span>${ST.flag[q.id]?'<span class="pill bad">Flagged</span>':''}${scorePill(q.id)}</div><p>${esc(q.title)}</p><div class="row"><a class="btn pri" href="#practice/${q.id}">Practice</a>${chLink(q.ch)}</div></div>`;
+function mcqCard(n,qs){const done=qs.filter(q=>ST.att[q.id]),right=done.filter(q=>ST.att[q.id].last===q.marks).length;
+  return`<div class="card mcqset"><div class="row"><b>Chapter ${n} · All MCQs</b><span class="pill g">${qs.length} MCQ${qs.length>1?'s':''}</span><span class="pill ${done.length?'mid':''}">${done.length?right+' correct of '+done.length+' tried':'Not attempted'}</span></div><div class="row" style="margin-top:.6rem"><a class="btn pri" href="#mcq/${n}">${icon('list-checks')}Attempt all ${qs.length} MCQs</a>${chLink(n)}</div></div>`}
 function vBank(a){
-  if(a)F={q:'',part:'',ch:a,ses:'',type:'',marks:'',status:''};shown=40;
+  if(a)F={q:'',part:'',ch:a,type:'',marks:'',status:''};
   const sel=(k,l,o)=>`<select data-f="${k}" aria-label="${l}"><option value="">${l}: all</option>${o.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return`<option value="${v}" ${F[k]==v?'selected':''}>${esc(t)}</option>`}).join('')}</select>`;
-  $('#main').innerHTML=`<h1>Question Bank</h1><div class="card row"><input data-f="q" placeholder="Search text or reference" value="${esc(F.q)}">
-  ${sel('part','Part',Object.entries(PARTS).map(([k,p])=>[k,k+': '+p[0]]))}${sel('ch','Topic',CH.map(c=>[c.n,c.n+'. '+c.title]))}${sel('ses','Session',['Autumn 2026','Practice Kit'])}${sel('type','Type',['Written','MCQ'])}${sel('marks','Marks',['1','2-8','9+'])}${sel('status','Status',['Attempted','Not attempted','Weak','Flagged'])}<button class="btn" id="clr">Clear</button></div><p class="mute" id="cnt"></p><div class="grid g2" id="res"></div><p style="text-align:center"><button class="btn" id="more">Show more</button></p>`;
-  const draw=()=>{list=filtered();$('#cnt').textContent=`${list.length} of ${Q.length} questions`;$('#more').style.display=list.length>shown?'':'none';
-    $('#res').innerHTML=list.slice(0,shown).map(q=>`<div class="card"><div class="row"><b>${esc(q.ref)}</b>${srcPill(q)}<span class="pill">${q.marks} mark${q.marks>1?'s':''}</span><span class="pill">${q.mcq?'MCQ':'Written'}</span>${ST.flag[q.id]?'<span class="pill bad">Flagged</span>':''}${scorePill(q.id)}</div><p class="mute">Ch ${q.ch}. ${esc(CH[q.ch-1].title)}</p><p>${esc(q.mcq?q.stem.slice(0,160):q.title)}</p><div class="row"><a class="btn pri" href="#practice/${q.id}">Practice</a>${chLink(q.ch)}</div></div>`).join('')||'<div class="card">No question matches these filters.</div>';icons()};
-  $$('[data-f]').forEach(e=>e.oninput=()=>{F[e.dataset.f]=e.value;shown=40;draw()});
-  $('#clr').onclick=()=>{F={q:'',part:'',ch:'',ses:'',type:'',marks:'',status:''};location.hash==='#bank'?render():go('bank')};
-  $('#more').onclick=()=>{shown+=40;draw()};draw();
+  $('#main').innerHTML=`<h1>Question Bank</h1><p class="mute">Practice questions chapter by chapter. ICAP past paper questions are in <a href="#papers">Past Papers</a>.</p><div class="card row"><input data-f="q" placeholder="Search text or reference" value="${esc(F.q)}">
+  ${sel('part','Part',Object.entries(PARTS).map(([k,p])=>[k,k+': '+p[0]]))}${sel('ch','Topic',CH.map(c=>[c.n,c.n+'. '+c.title]))}${sel('type','Type',['Written','MCQ'])}${sel('marks','Marks',['1','2-8','9+'])}${sel('status','Status',['Attempted','Not attempted','Weak','Flagged'])}<button class="btn" id="clr">Clear</button></div><p class="mute" id="cnt"></p><div id="res"></div>`;
+  const draw=()=>{const f=filtered();list=f.filter(q=>!q.mcq);mcqSets={};$('#cnt').textContent=`${f.length} of ${KQ.length} questions`;
+    $('#res').innerHTML=CH.map(c=>{const qs=f.filter(q=>q.ch===c.n);if(!qs.length)return'';const m=qs.filter(q=>q.mcq),w=qs.filter(q=>!q.mcq);if(m.length)mcqSets[c.n]=m.map(q=>q.id);
+      return`<h2>Chapter ${c.n}. ${esc(c.title)}</h2>${m.length?mcqCard(c.n,m):''}${w.length?`<h4>Written questions (${w.length})</h4><div class="grid g2">${w.map(writtenCard).join('')}</div>`:''}`}).join('')||'<div class="card">No question matches these filters.</div>';icons()};
+  $$('[data-f]').forEach(e=>e.oninput=()=>{F[e.dataset.f]=e.value;draw()});
+  $('#clr').onclick=()=>{F={q:'',part:'',ch:'',type:'',marks:'',status:''};location.hash==='#bank'?render():go('bank')};
+  draw();
 }
+
+/* all MCQs of one chapter (or of the past paper) on one page */
+function vMcq(a){
+  const past=a==='icap',n=+a;
+  const qs=past?PQ.filter(q=>q.mcq):(mcqSets[n]?mcqSets[n].map(i=>QM[i]):KQ.filter(q=>q.mcq&&q.ch===n));
+  if(!qs.length)return go('bank');
+  const all=past?qs.length:KQ.filter(q=>q.mcq&&q.ch===n).length,title=past?'ICAP Autumn 2026 · MCQs':`Chapter ${n} MCQs: ${CH[n-1].title}`;
+  $('#main').innerHTML=`<a class="btn" href="#${past?'papers':'bank'}">← ${past?'Past Papers':'Question Bank'}</a><h1>${esc(title)}</h1><p class="mute">${qs.length} question${qs.length>1?'s':''}${qs.length<all?` (filtered from ${all})`:''}. ${past?'Answer key: ICAP suggested answers.':'Answer key: tutor’s Practice Kit.'} Choose your answers, then press Check.</p>
+  ${qs.map((q,i)=>`<div class="card" data-q="${q.id}"><div class="row"><b>${i+1}.</b><span class="mute">${esc(q.ref)}</span></div><p>${esc(q.stem)}</p>${q.opts.map(o=>`<label class="opt"><input type="radio" name="${q.id}" value="${o[0]}"><span><b>(${o[0]})</b> ${esc(o[1])}</span></label>`).join('')}<div class="row"><span class="res"></span><button class="btn" data-flag>${ST.flag[q.id]?'Flagged':'Flag'}</button><button class="btn" data-ask>Ask Sir</button></div></div>`).join('')}
+  <div class="card"><div class="score" id="tot"></div><div class="row"><button class="btn pri" id="chk">${icon('check')}Check answers</button><button class="btn" id="again">Try again</button>${past?'':chLink(n)}</div></div>`;
+  $$('[data-q]').forEach(c=>{const q=QM[c.dataset.q];$('[data-flag]',c).onclick=e=>{toggleFlag(q);e.target.textContent=ST.flag[q.id]?'Flagged':'Flag'};$('[data-ask]',c).onclick=()=>submitModal(q)});
+  checkNow=()=>{let tried=0,right=0;$$('[data-q]').forEach(c=>{const q=QM[c.dataset.q],v=$('input:checked',c);if(!v||c.dataset.done)return;c.dataset.done=1;const ok=v.value===q.key;recordAttempt(q,ok?q.marks:0);
+      $$('.opt',c).forEach(o=>{const x=$('input',o);x.disabled=true;o.classList.toggle('ok',x.value===q.key);o.classList.toggle('bad',x.value===v.value&&!ok)});$('.res',c).innerHTML=`<span class="pill ${ok?'ok':'bad'}">${ok?'Correct':'Not correct: answer is ('+q.key+')'}</span>`});
+    $$('[data-q][data-done]').forEach(c=>{tried++;if($('.pill.ok',c))right++});
+    if(!tried)return toast('Choose at least one answer first');$('#tot').textContent=`${right} / ${qs.length}`;toast(`${right} correct of ${tried} answered`)};
+  $('#chk').onclick=checkNow;$('#again').onclick=render;
+}
+
+/* ===== past papers ===== */
+const paperNo=q=>(q.ref.match(/Q(\d+)/)||[])[1];
+function vPapers(){
+  const mc=PQ.filter(q=>q.mcq),wr=PQ.filter(q=>!q.mcq),nos=[...new Set(wr.map(paperNo))];list=wr;
+  $('#main').innerHTML=`<h1>Past Papers</h1><p class="mute">ICAP questions, suggested answers, marking keys and examiner comments. Attempt first, then open the answer.</p>
+  <h2>Autumn 2026</h2><div class="card"><div class="row"><b>Question 1 · MCQs</b><span class="pill g">${mc.length} marks</span></div><div class="row" style="margin-top:.6rem"><a class="btn pri" href="#mcq/icap">${icon('list-checks')}Attempt all ${mc.length} MCQs</a></div></div>
+  ${nos.map(no=>{const ps=wr.filter(q=>paperNo(q)===no),marks=ps.reduce((a,q)=>a+q.marks,0),qs=[...new Set(ps.map(q=>q.q))];return`<div class="card"><div class="row"><h3 style="margin:0">Question ${no}</h3><span class="pill g">${marks} marks</span></div>${qs.join('')}
+    ${ps.map(q=>`<div style="border-top:1px solid var(--line);padding-top:.6rem;margin-top:.6rem"><div class="row"><b>${esc(q.ref.replace('A26 ',''))}</b><span>${esc(q.title)}</span><span class="pill">${q.marks} marks</span>${scorePill(q.id)}</div>
+      <div class="row" style="margin:.4rem 0"><a class="btn pri" href="#practice/${q.id}">Practice</a>${chLink(q.ch)}</div>
+      <details><summary><b>Suggested answer, marking key and examiner comment</b></summary><h4>ICAP suggested answer</h4>${q.a}<h4>Official marking key</h4><ul>${q.parts.flatMap(p=>p.rows).map(r=>`<li>${esc(r.text)} <b>(${r.marks})</b></li>`).join('')}</ul>${q.examiner&&q.examiner.length?`<h4>Examiner comment</h4><ul>${q.examiner.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</details></div>`).join('')}</div>`}).join('')}
+  ${DATA.general&&DATA.general.length?`<div class="card"><h3>Examiners’ general comments</h3>${DATA.general.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:''}`;
+}
+
+/* how to answer written questions */
+const AI_PROMPT='The attached PDF is my handwritten exam answer. Convert it into typed text exactly as I wrote it. Do not correct, improve, complete, summarise or add anything, including spelling, facts and answers. Keep my headings, question part labels, numbering and bullet points. Type each table row on its own line with | between columns. Write [unclear] for any word you cannot read. Reply with the transcribed text only, in plain text without markdown.';
+const guide=mock=>`<details class="callout tip" open><summary><b>How to answer: write on paper, scan, then paste</b></summary><p>This is a written exam, so write your answer by hand first.</p><ol>
+  <li><b>Write on paper.</b> Label each part, such as (a) or (b), and write clearly. Leave your name and roll number off the pages.</li>
+  <li><b>Scan with the CamScanner app.</b> Scan the pages in order, check that each is sharp and complete, and save them as one PDF.</li>
+  <li><b>Share the PDF with an AI assistant</b> (for example Claude, ChatGPT or Gemini) together with this prompt:<p class="prompt">${esc(AI_PROMPT)}</p><button class="btn" data-copyprompt>${icon('copy')}Copy prompt</button></li>
+  <li><b>Paste the text into the answer box below</b>, one part per box. Compare it with your paper and fix only reading mistakes.</li>
+  <li><b>${mock?'Submit the exam':'Press Check my answer'}.</b></li></ol>${mock?'<p><b>Mock timing:</b> stop writing when the timer reaches zero. You then get 20 more minutes to scan and paste before the exam submits itself.</p>':''}</details>`;
+document.addEventListener('click',e=>{if(!e.target.closest('[data-copyprompt]'))return;const no=()=>toast('Select the prompt and copy it');try{navigator.clipboard.writeText(AI_PROMPT).then(()=>toast('Prompt copied'),no)}catch(x){no()}});
 
 /* ===== editor ===== */
 const OK_TAGS=/^(B|STRONG|I|EM|U|UL|OL|LI|P|DIV|BR|H4|TABLE|TBODY|THEAD|TR|TD|TH)$/;
@@ -394,16 +442,16 @@ function submitModal(q){const score=q&&ST.att[q.id]?.last;
   ['#sn','#si','#sd'].forEach(s=>$(s).oninput=up);up();
   $('#scp').onclick=()=>{try{navigator.clipboard.writeText($('#sm').value).then(()=>toast('Copied'),()=>toast('Select the text and copy it'))}catch(e){toast('Select the text and copy it')}}}
 function vPractice(id){
-  if(!QM[id])id=(Q.find(q=>!q.mcq&&!ST.att[q.id])||Q[0]).id;
-  const q=QM[id];if(!list.some(x=>x.id===id))list=Q.filter(x=>x.ch===q.ch);
+  if(!QM[id])id=(KQ.find(q=>!q.mcq&&!ST.att[q.id])||KQ[0]).id;
+  const q=QM[id];if(!list.some(x=>x.id===id))list=q.src==='icap'?PQ.filter(x=>x.mcq===q.mcq):KQ.filter(x=>x.ch===q.ch&&x.mcq===q.mcq);
   const i=list.findIndex(x=>x.id===id),prev=list[i-1],next=list[i+1];nextQ=next?()=>go('practice/'+next.id):null;
   const keys=q.mcq?[]:answerKeys(q),mins=Math.max(1,Math.round(q.marks*1.8));
-  $('#main').innerHTML=`<div class="row" style="justify-content:space-between"><a class="btn" href="#bank">← Question Bank</a><div class="row"><button class="btn" ${prev?'':'disabled'} id="pv">← Previous</button><button class="btn" ${next?'':'disabled'} id="nx">Next → (Alt+→)</button></div></div>
+  $('#main').innerHTML=`<div class="row" style="justify-content:space-between"><a class="btn" href="#${q.src==='icap'?'papers':'bank'}">← ${q.src==='icap'?'Past Papers':'Question Bank'}</a><div class="row"><button class="btn" ${prev?'':'disabled'} id="pv">← Previous</button><button class="btn" ${next?'':'disabled'} id="nx">Next → (Alt+→)</button></div></div>
   <div class="card" style="margin-top:.8rem"><div class="row"><h2 style="margin:0;border:0">${esc(q.ref)}</h2>${srcPill(q)}<span class="pill">${q.session}</span><span class="pill">${q.marks} mark${q.marks>1?'s':''}</span><span class="pill">Syllabus ${tags(q.ch).join(', ')}</span><span class="pill">Ch ${q.ch}. ${esc(CH[q.ch-1].title)}</span>${scorePill(id)}</div>
   <div class="row" style="margin:.5rem 0">${chLink(q.ch)}<button class="btn" id="fl">${icon('flag')}${ST.flag[id]?'Flagged':'Flag for review'}</button><span class="pill" title="Suggested time">⏱ <b id="tm">00:00:00</b> / ${mins} min</span><button class="btn" id="tp">Pause</button></div>
   ${q.mcq?`<p>${esc(q.stem)}</p>`:`${q.src==='icap'?`<div class="callout tip"><p class="cl">ANSWER THIS PART ONLY</p><p>${esc(q.ref.replace('A26 ',''))}: ${esc(q.title)} (${q.marks} marks)</p></div>`:`<h3>${esc(q.title)}</h3>`}${q.q}`}</div>
-  <div class="card">${q.mcq?'<h3>Choose one</h3>'+optsHTML(q):keys.map((k,n)=>`<h3>Your answer${keys.length>1?` (${q.parts[n].p}) · ${q.parts[n].m} marks`:''}</h3>${editorHTML(k,ST.draft[k],'Identify, explain, then apply to the scenario. One point per bullet. Ctrl+Enter to check.')}`).join('')+
-    `<div class="row" style="margin-top:.6rem"><label class="btn">${icon('upload')}Upload PDF / photo<input type="file" id="up" accept=".pdf,image/*" hidden></label><span class="mute">Read on your device into the box you last clicked. Handwriting is often misread: correct it before checking.</span></div><div id="ocr"></div>`}
+  <div class="card">${q.mcq?'<h3>Choose one</h3>'+optsHTML(q):guide()+keys.map((k,n)=>`<h3>Your answer${keys.length>1?` (${q.parts[n].p}) · ${q.parts[n].m} marks`:''}</h3>${editorHTML(k,ST.draft[k],'Identify, explain, then apply to the scenario. One point per bullet. Ctrl+Enter to check.')}`).join('')+
+    `<div class="row" style="margin-top:.6rem"><label class="btn">${icon('upload')}Upload PDF / photo<input type="file" id="up" accept=".pdf,image/*" hidden></label><span class="mute">For typed documents: read on your device into the box you last clicked. For handwriting, use the steps above.</span></div><div id="ocr"></div>`}
   <div class="row" style="margin-top:.8rem"><button class="btn pri" id="chk">${icon('check')}${q.mcq?'Check answer':'Check my answer'}</button><button class="btn" id="rev">Show suggested answer</button><button class="btn" id="pr">${icon('printer')}Print attempt sheet</button><button class="btn gold" id="sub">${icon('send')}Submit to Sir Muneeb</button></div></div><div id="rep"></div>`;
   let secs=0,paused=false,body='';timers.push(setInterval(()=>{if(!paused){secs++;$('#tm').textContent=clock(secs)}},1000));
   $('#tp').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'};
@@ -464,13 +512,13 @@ function vMock(){const m=ST.mock;
   $('#main').innerHTML=`<div class="card row" style="justify-content:space-between"><b>Mock exam · ${total} marks</b><span class="score" id="cd" style="font-size:1.6rem"></span><button class="btn pri" id="fin">Submit exam</button></div>
   <div class="card row">${m.ids.map((id,i)=>`<button class="btn nq ${i===m.cur?'pri':has(id)?'gold':''}" data-i="${i}" title="${QM[id].marks} marks">${i+1}</button>`).join('')}</div>
   <div class="card"><div class="row"><b>Question ${m.cur+1}</b><span class="pill">${q.marks} marks</span><span class="pill">Part ${q.part}</span></div>${q.mcq?`<p>${esc(q.stem)}</p>`:(q.src==='icap'?`<div class="callout tip"><p class="cl">ANSWER THIS PART ONLY</p><p>${esc(q.ref.replace('A26 ',''))}: ${esc(q.title)}</p></div>`:'')+q.q}</div>
-  <div class="card">${q.mcq?optsHTML(q,m.ans[q.id]):keys.map((k,n)=>(keys.length>1?`<h3>(${q.parts[n].p}) · ${q.parts[n].m} marks</h3>`:'')+editorHTML(k,m.ans[k],'Your answer is saved as you type.')).join('')}
+  <div class="card">${q.mcq?optsHTML(q,m.ans[q.id]):guide(true)+keys.map((k,n)=>(keys.length>1?`<h3>(${q.parts[n].p}) · ${q.parts[n].m} marks</h3>`:'')+editorHTML(k,m.ans[k],'Your answer is saved as you type.')).join('')}
   <div class="row" style="margin-top:.7rem"><button class="btn" id="mp" ${m.cur?'':'disabled'}>← Previous</button><button class="btn pri" id="mn" ${m.cur<m.ids.length-1?'':'disabled'}>Save &amp; next →</button></div></div>`;
   const move=i=>{if(i<0||i>=m.ids.length)return;m.cur=i;save();render()};nextQ=()=>move(m.cur+1);
   if(q.mcq)$$('input[name=mcq]').forEach(r=>r.onchange=()=>{m.ans[q.id]=r.value;save()});else wireEditors(ed=>{m.ans[ed.dataset.k]=ed.innerHTML;save()});
   $$('[data-i]').forEach(b=>b.onclick=()=>move(+b.dataset.i));$('#mp').onclick=()=>move(m.cur-1);$('#mn').onclick=()=>move(m.cur+1);
   $('#fin').onclick=()=>{const blank=m.ids.filter(i=>!has(i)).length;modal(`<h3>Submit the exam?</h3><p>${blank} question(s) unanswered. You cannot edit after submitting.</p><div class="row"><button class="btn pri" id="yes">Submit</button><button class="btn" data-close>Keep working</button></div>`);$('#yes').onclick=()=>{closeModal();finishMock()}};
-  const tick=()=>{const s=Math.round((m.end-Date.now())/1000);if(s<=0){timers.forEach(clearInterval);toast('Time is up. Your exam was submitted.',6000);finishMock();return}$('#cd').textContent=clock(s)};timers.push(setInterval(tick,1000));tick()}
+  const tick=()=>{const s=Math.round((m.end-Date.now())/1000);if(s<=-1200){timers.forEach(clearInterval);toast('Time is up. Your exam was submitted.',6000);finishMock();return}$('#cd').textContent=s>0?clock(s):'Pens down · upload '+clock(1200+s)};timers.push(setInterval(tick,1000));tick()}
 function finishMock(){const m=ST.mock;if(!m||m.result)return;
   const items=m.ids.map(id=>{const q=QM[id];let s=0,a;if(q.mcq){a=m.ans[id];s=a===q.key?q.marks:0}else{const h=answerKeys(q).map(k=>m.ans[k]||'');a=textOf(h.join(' '));if(a)s=gradeQuestion(q,h).score}if(a)recordAttempt(q,s);return{id,s,max:q.marks,part:q.part}});
   m.result={at:Date.now(),items,total:items.reduce((a,x)=>a+x.s,0),max:items.reduce((a,x)=>a+x.max,0)};ST.mocks.push({at:m.result.at,total:m.result.total,max:m.result.max});save();
